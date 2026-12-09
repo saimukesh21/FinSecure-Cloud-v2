@@ -25,12 +25,12 @@ output "vpc_cidr" {
 }
 
 output "public_subnet_ids" {
-  description = "Public subnet IDs"
+  description = "FinSecure public subnet IDs"
   value       = module.network.public_subnet_ids
 }
 
 output "private_subnet_ids" {
-  description = "Private subnet IDs"
+  description = "FinSecure private subnet IDs"
   value       = module.network.private_subnet_ids
 }
 
@@ -44,3 +44,32 @@ output "nat_gateway_id" {
   value       = module.network.nat_gateway_id
 }
 
+output "security_kms_key_arn" {
+  description = "Customer-managed KMS key ARN"
+  value       = module.security.kms_key_arn
+}
+
+output "security_secret_arn" {
+  description = "Development secret ARN"
+  value       = module.security.secret_arn
+}
+
+output "security_application_role_arn" {
+  description = "Application EC2 IAM role ARN"
+  value       = module.security.application_role_arn
+}
+
+output "security_audit_bucket_name" {
+  description = "Audit bucket name"
+  value       = module.security.audit_bucket_name
+}
+
+output "security_access_logs_bucket_name" {
+  description = "S3 access logs bucket name"
+  value       = module.security.access_logs_bucket_name
+}
+
+output "security_cloudtrail_name" {
+  description = "CloudTrail trail name"
+  value       = module.security.cloudtrail_name
+}

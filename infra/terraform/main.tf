@@ -14,3 +14,10 @@ module "network" {
   private_subnet_cidrs = var.private_subnet_cidrs
   enable_nat_gateway   = var.enable_nat_gateway
 }
+
+module "security" {
+  source = "./modules/security"
+
+  project_name = local.project_name
+  environment  = var.environment
+}
