@@ -1,0 +1,36 @@
+
+flowchart TB
+    U[Demo User / Tester]
+    GH[GitHub Repository]
+    CI[CI/CD Pipeline]
+
+    subgraph AWS["AWS — Primary Cloud"]
+        EDGE[Protected Entry Point]
+        IAM[IAM / Application Identity]
+        APP[FinSecure Cloud APIs]
+        QUEUE[SQS / EventBridge]
+        LAMBDA[Lambda Risk Processor]
+        DB[(Encrypted Data Stores)]
+        LOG[CloudWatch / CloudTrail]
+        SEC[Security Controls]
+    end
+
+    subgraph MULTI["Controlled Cross-Cloud Exercises"]
+        AZ[Microsoft Azure]
+        GCP[Google Cloud]
+    end
+
+    U -->|HTTPS API requests| EDGE
+    EDGE --> IAM
+    IAM --> APP
+    APP --> DB
+    APP --> QUEUE
+    QUEUE --> LAMBDA
+    LAMBDA --> DB
+    APP --> LOG
+    LAMBDA --> LOG
+    SEC -. protects and audits .-> AWS
+    GH --> CI
+    CI -->|Controlled deployment| AWS
+    AWS -. portability comparison .-> AZ
+    AWS -. portability comparison .-> GCP

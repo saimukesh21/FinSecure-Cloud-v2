@@ -1,0 +1,73 @@
+
+flowchart TB
+    Internet((Internet))
+    IGW["Internet Gateway<br/>igw-01b17960c15cbaf15"]
+
+    subgraph VPC["FinSecure Cloud VPC<br/>10.20.0.0/16<br/>vpc-06168ddb3ef0f7577"]
+        
+        subgraph AZA["Availability Zone: ap-south-2a"]
+            subgraph PUB_A["Public Subnet<br/>10.20.1.0/24"]
+                NAT["NAT Gateway<br/>nat-02c4b7312e32a41da"]
+            end
+
+            subgraph PRIV_A["Private Subnet<br/>10.20.11.0/24"]
+                APP_A["Future Application Workloads"]
+            end
+        end
+
+        subgraph AZB["Availability Zone: ap-south-2b"]
+            subgraph PUB_B["Public Subnet<br/>10.20.2.0/24"]
+                PUB_B_INFO["Public subnet<br/>No compute deployed"]
+            end
+
+            subgraph PRIV_B["Private Subnet<br/>10.20.12.0/24"]
+                APP_B["Future Application Workloads"]
+            end
+        end
+
+        SG["Application Security Group<br/>sg-06451f3ea4689726a<br/>No inbound rules yet"]
+
+        NACL_PUB["Public Network ACL<br/>acl-014bc673a6ad89b95"]
+        NACL_PRIV["Private Network ACL<br/>acl-001f97f13b23fc5e9"]
+
+        S3EP["S3 Gateway VPC Endpoint<br/>vpce-0a79261cc1ff7e4fd"]
+        DDBEP["DynamoDB Gateway VPC Endpoint<br/>vpce-0e8e2e86b7c6b5732"]
+
+        RT_PUB["Public Route Table<br/>Internet Gateway route"]
+        RT_PRIV["Private Route Table<br/>Default route through NAT"]
+    end
+
+    CW["Amazon CloudWatch Logs<br/>/aws/vpc/finsecure-cloud-dev/flow-logs"]
+    S3["Amazon S3"]
+    DDB["Amazon DynamoDB"]
+
+    Internet --> IGW
+    IGW --> RT_PUB
+    RT_PUB --> NAT
+    NAT --> RT_PRIV
+
+    RT_PUB --> PUB_A
+    RT_PUB --> PUB_B
+    RT_PRIV --> PRIV_A
+    RT_PRIV --> PRIV_B
+
+    PRIV_A --> APP_A
+    PRIV_B --> APP_B
+
+    APP_A --- SG
+    APP_B --- SG
+
+    NACL_PUB --- PUB_A
+    NACL_PUB --- PUB_B
+    NACL_PRIV --- PRIV_A
+    NACL_PRIV --- PRIV_B
+
+    PRIV_A --> S3EP
+    PRIV_B --> S3EP
+    PRIV_A --> DDBEP
+    PRIV_B --> DDBEP
+
+    S3EP --> S3
+    DDBEP --> DDB
+
+    VPC -. "VPC Flow Logs: ALL traffic" .-> CW
