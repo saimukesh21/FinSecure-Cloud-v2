@@ -6,6 +6,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+    paths-ignore:
+      - 'platform/helm/finsecure-api/values.yaml'
+      - 'platform/argocd/**'
   workflow_dispatch:
 
 permissions:
@@ -139,3 +142,53 @@ jobs:
           ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
           docker tag "$IMAGE_LOCAL" "$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+
+  deploy-gitops:
+    name: Production approval and GitOps promotion
+    needs: ci-security-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main for GitOps promotion
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Promote verified image tag in Helm values
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("platform/helm/finsecure-api/values.yaml")
+          content = path.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r'(?m)^  tag: "[^"]+"$',
+              f'  tag: "{os.environ["IMAGE_TAG"]}"',
+              content,
+          )
+          if count != 1:
+              raise SystemExit(f"Expected one image tag, found {count}")
+          path.write_text(updated, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add platform/helm/finsecure-api/values.yaml
+          if git diff --cached --quiet; then
+            echo "The GitOps image tag is already current."
+            exit 0
+          fi
+          git commit -m "chore(gitops): promote image ${GITHUB_SHA}"
+          git push origin HEAD:main
