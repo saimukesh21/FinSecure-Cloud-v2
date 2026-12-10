@@ -1,0 +1,14 @@
+# Narrow exception for pip's embedded CycloneDX metadata.
+# Trivy currently interprets pip's vendored pkg_resources build metadata as an
+# installed setuptools distribution; the runtime image does not install
+# setuptools (the Dockerfile asserts this). This is NOT a blanket CVE ignore:
+# it matches only the exact vulnerable PURL and CVE. Reassess when pip updates
+# its vendored SBOM or Trivy fixes the attribution.
+vulnerabilities:
+  - id: CVE-2025-47273
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    statement: >-
+      False positive from pip's embedded pip/_vendor/bom.cdx.json metadata;
+      no setuptools distribution or vulnerable PackageIndex module is
+      installed in the runtime image. Scoped to this exact PURL and CVE only.
