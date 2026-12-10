@@ -1,0 +1,18 @@
+
+{
+  "Comment": "Day 9: Point FinSecure API hostname to the verified Hyderabad ALB",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "api.phoenixcc.website.",
+        "Type": "A",
+        "AliasTarget": {
+          "HostedZoneId": "Z0173938T07WNTVAEPZN",
+          "DNSName": "finsecure-day9-alb-1887818221.ap-south-2.elb.amazonaws.com.",
+          "EvaluateTargetHealth": true
+        }
+      }
+    }
+  ]
+}

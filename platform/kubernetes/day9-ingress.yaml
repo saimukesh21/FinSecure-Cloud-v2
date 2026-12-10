@@ -1,0 +1,48 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: finsecure-api
+  namespace: finsecure-dev
+  labels:
+    app.kubernetes.io/part-of: finsecure-cloud
+    environment: dev
+    day: "9"
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: finsecure-day9-alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/subnets: subnet-0b39216a3f24ce4e0,subnet-0af86e4db15b3d927
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-south-2:615609072851:certificate/62d020d2-7fea-4b73-b493-2f1847e84e4b
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /health/ready
+    alb.ingress.kubernetes.io/healthcheck-port: traffic-port
+    alb.ingress.kubernetes.io/success-codes: "200"
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "3"
+    alb.ingress.kubernetes.io/wafv2-acl-arn: arn:aws:wafv2:ap-south-2:615609072851:regional/webacl/FinSecure-Day9-WebACL/b4f6d0d6-430d-42bd-84e6-f1cdd161175a
+    alb.ingress.kubernetes.io/auth-type: cognito
+    alb.ingress.kubernetes.io/auth-idp-cognito: '{"userPoolARN":"arn:aws:cognito-idp:ap-south-2:615609072851:userpool/ap-south-2_CX07U9FAG","userPoolClientID":"4onngq8c7i4mvf78sui9foelbb","userPoolDomain":"finsecure-cloud-dev-auth-615609072851"}'
+    alb.ingress.kubernetes.io/auth-on-unauthenticated-request: authenticate
+    alb.ingress.kubernetes.io/auth-scope: openid
+    alb.ingress.kubernetes.io/auth-session-timeout: "3600"
+    alb.ingress.kubernetes.io/tags: Project=FinSecure-Cloud,Environment=dev,Day=9,ManagedBy=Internship
+spec:
+  ingressClassName: alb
+  rules:
+    - host: api.phoenixcc.website
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: finsecure-api
+                port:
+                  number: 80

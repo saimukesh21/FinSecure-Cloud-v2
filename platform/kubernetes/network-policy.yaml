@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: finsecure-api-ingress
+  namespace: finsecure-dev
+  labels:
+    app.kubernetes.io/part-of: finsecure-cloud
+    environment: dev
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: finsecure-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: finsecure-dev
+        - ipBlock:
+            cidr: 10.20.1.0/24
+        - ipBlock:
+            cidr: 10.20.2.0/24
+      ports:
+        - protocol: TCP
+          port: 8000

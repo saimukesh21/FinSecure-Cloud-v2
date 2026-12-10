@@ -1,0 +1,36 @@
+
+{
+  "PoolName": "finsecure-cloud-dev-users",
+  "Policies": {
+    "PasswordPolicy": {
+      "MinimumLength": 12,
+      "RequireUppercase": true,
+      "RequireLowercase": true,
+      "RequireNumbers": true,
+      "RequireSymbols": true,
+      "TemporaryPasswordValidityDays": 1
+    }
+  },
+  "AutoVerifiedAttributes": [
+    "email"
+  ],
+  "UsernameAttributes": [
+    "email"
+  ],
+  "MfaConfiguration": "OFF",
+  "AccountRecoverySetting": {
+    "RecoveryMechanisms": [
+      {
+        "Priority": 1,
+        "Name": "verified_email"
+      }
+    ]
+  },
+  "DeletionProtection": "ACTIVE",
+  "UserPoolTags": {
+    "Project": "FinSecure-Cloud",
+    "Environment": "dev",
+    "Day": "9",
+    "ManagedBy": "Internship"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "UserPoolId": "ap-south-2_CX07U9FAG",
+  "ClientName": "finsecure-cloud-dev-alb",
+  "GenerateSecret": true,
+  "AllowedOAuthFlowsUserPoolClient": true,
+  "AllowedOAuthFlows": [
+    "code"
+  ],
+  "AllowedOAuthScopes": [
+    "openid"
+  ],
+  "CallbackURLs": [
+    "https://api.phoenixcc.website/oauth2/idpresponse"
+  ],
+  "LogoutURLs": [
+    "https://api.phoenixcc.website/"
+  ],
+  "SupportedIdentityProviders": [
+    "COGNITO"
+  ],
+  "PreventUserExistenceErrors": "ENABLED",
+  "EnableTokenRevocation": true
+}

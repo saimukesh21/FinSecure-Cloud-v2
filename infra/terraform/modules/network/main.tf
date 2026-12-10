@@ -19,6 +19,7 @@ resource "aws_internet_gateway" "this" {
   }
 }
 
+
 resource "aws_subnet" "public" {
   count                   = 2
   vpc_id                  = aws_vpc.this.id
@@ -29,8 +30,12 @@ resource "aws_subnet" "public" {
   tags = {
     Name = "${var.project_name}-${var.environment}-public-${count.index + 1}"
     Tier = "public"
+
+    "kubernetes.io/cluster/${var.project_name}-${var.environment}" = "shared"
+    "kubernetes.io/role/elb"                                       = "1"
   }
 }
+
 
 resource "aws_subnet" "private" {
   count             = 2

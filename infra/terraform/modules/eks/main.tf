@@ -76,6 +76,12 @@ resource "aws_iam_role_policy_attachment" "node_ecr" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
+# Allow the existing worker node to register with AWS Systems Manager.
+resource "aws_iam_role_policy_attachment" "node_ssm" {
+  role       = aws_iam_role.nodes.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
 resource "aws_eks_cluster" "this" {
   name     = local.cluster_name
   role_arn = aws_iam_role.cluster.arn
@@ -94,7 +100,8 @@ resource "aws_eks_cluster" "this" {
   }
 
   tags = {
-    Name = local.cluster_name
+    Name                                   = local.cluster_name
+    "alpha.eksctl.io/cluster-oidc-enabled" = "true"
   }
 
   depends_on = [
@@ -104,9 +111,21 @@ resource "aws_eks_cluster" "this" {
   ]
 }
 
+# Enable native Kubernetes NetworkPolicy enforcement in the existing VPC CNI.
 resource "aws_eks_addon" "vpc_cni" {
   cluster_name = aws_eks_cluster.this.name
   addon_name   = "vpc-cni"
+
+  configuration_values = jsonencode({
+    enableNetworkPolicy = "true"
+    nodeAgent = {
+      enabled  = true
+      logLevel = "info"
+    }
+    env = {
+      NETWORK_POLICY_ENFORCING_MODE = "standard"
+    }
+  })
 
   depends_on = [aws_eks_cluster.this]
 }
