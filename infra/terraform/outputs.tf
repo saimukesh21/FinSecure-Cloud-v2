@@ -98,3 +98,32 @@ output "data_s3_bucket_name" {
   description = "Encrypted application data bucket"
   value       = module.data.data_bucket_name
 }
+
+output "eks_cluster_name" {
+  description = "EKS cluster name"
+  value       = module.eks.cluster_name
+}
+
+output "eks_cluster_arn" {
+  description = "EKS cluster ARN"
+  value       = module.eks.cluster_arn
+}
+
+output "eks_cluster_endpoint" {
+  description = "EKS Kubernetes API endpoint"
+  value       = module.eks.cluster_endpoint
+}
+
+output "eks_cluster_version" {
+  description = "EKS Kubernetes version"
+  value       = module.eks.cluster_version
+}
+
+output "eks_node_group_name" {
+  description = "EKS managed node group name"
+  value       = module.eks.node_group_name
+}
+output "eks_free_node_group_name" {
+  description = "Free Tier eligible EKS worker node group name"
+  value       = module.eks.free_node_group_name
+}

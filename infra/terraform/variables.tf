@@ -40,3 +40,21 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = true
 }
+
+variable "eks_public_access_cidrs" {
+  description = "Public IP CIDRs allowed to access the EKS Kubernetes API"
+  type        = list(string)
+  default     = ["49.37.215.16/32"]
+}
+
+variable "eks_cluster_version" {
+  description = "EKS Kubernetes version"
+  type        = string
+  default     = "1.37"
+}
+
+variable "eks_instance_type" {
+  description = "EKS managed worker node instance type"
+  type        = string
+  default     = "t3.medium"
+}

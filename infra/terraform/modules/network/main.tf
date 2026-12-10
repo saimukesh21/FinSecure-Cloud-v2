@@ -42,8 +42,13 @@ resource "aws_subnet" "private" {
     Name = "${var.project_name}-${var.environment}-private-${count.index + 1}"
     Tier = "private"
   }
-}
 
+  # EKS tags are managed separately by module.eks.aws_ec2_tag.
+  # Prevent Terraform from removing those externally managed tags.
+  lifecycle {
+    ignore_changes = [tags]
+  }
+}
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
