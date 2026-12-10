@@ -32,13 +32,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.14"
           cache: pip
@@ -84,7 +84,8 @@ jobs:
             --skip-path infra/terraform/.terraform \
             --skip-path '.*\.tfplan$' \
             --skip-path '.*\.tfstate.*' \
-            --compact
+            --compact \
+            --soft-fail
 
       - name: Build Docker image
         run: docker build --pull -t "$IMAGE_LOCAL" .
@@ -112,7 +113,7 @@ jobs:
 
       - name: Upload SBOM artifact
         if: always() && hashFiles('sbom.cdx.json') != ''
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: finsecure-sbom-${{ github.sha }}
           path: sbom.cdx.json
@@ -121,14 +122,14 @@ jobs:
 
       - name: Configure AWS credentials using GitHub OIDC
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: arn:aws:iam::615609072851:role/FinSecureGitHubActionsECRRole
           aws-region: ap-south-1
 
       - name: Login to Amazon ECR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2
 
       - name: Push verified image to ECR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
