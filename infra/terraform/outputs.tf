@@ -127,3 +127,27 @@ output "eks_free_node_group_name" {
   description = "Free Tier eligible EKS worker node group name"
   value       = module.eks.free_node_group_name
 }
+output "day8_sqs_queue_name" {
+  description = "Day 8 transaction event queue"
+  value       = module.events.queue_name
+}
+
+output "day8_sqs_queue_url" {
+  description = "Day 8 transaction event queue URL"
+  value       = module.events.queue_url
+}
+
+output "day8_dlq_name" {
+  description = "Day 8 transaction dead-letter queue"
+  value       = module.events.dlq_name
+}
+
+output "day8_dlq_url" {
+  description = "Day 8 transaction dead-letter queue URL"
+  value       = module.events.dlq_url
+}
+
+output "day8_lambda_function_name" {
+  description = "Day 8 transaction event processor"
+  value       = module.events.lambda_function_name
+}

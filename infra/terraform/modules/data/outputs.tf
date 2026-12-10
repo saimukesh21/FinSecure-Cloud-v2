@@ -23,3 +23,7 @@ output "data_bucket_name" {
   description = "Encrypted application data bucket name"
   value       = aws_s3_bucket.data.id
 }
+output "dynamodb_table_arn" {
+  description = "DynamoDB records table ARN"
+  value       = aws_dynamodb_table.records.arn
+}

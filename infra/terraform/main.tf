@@ -45,3 +45,12 @@ module "eks" {
   cluster_version     = var.eks_cluster_version
   instance_type       = var.eks_instance_type
 }
+module "events" {
+  source = "./modules/events"
+
+  project_name        = local.project_name
+  environment         = var.environment
+  dynamodb_table_name = module.data.dynamodb_table_name
+  dynamodb_table_arn  = module.data.dynamodb_table_arn
+  kms_key_arn         = module.security.kms_key_arn
+}
