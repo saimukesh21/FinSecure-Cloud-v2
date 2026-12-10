@@ -1,0 +1,14 @@
+
+{
+  "rules": [
+    {
+      "signingProfileArn": "arn:aws:signer:ap-south-1:615609072851:/signing-profiles/finsecure_banking_api_notation",
+      "repositoryFilters": [
+        {
+          "filter": "finsecure-banking-api",
+          "filterType": "WILDCARD_MATCH"
+        }
+      ]
+    }
+  ]
+}
