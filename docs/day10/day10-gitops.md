@@ -22,10 +22,12 @@ Pinned release: `v3.6.6`.
 ```powershell
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.6/manifests/core-install.yaml
+# This project uses one Application, not ApplicationSets; keep the optional controller off on the 11-pod lab node.
+kubectl scale deployment argocd-applicationset-controller --replicas=0 -n argocd
 kubectl get pods -n argocd -w
 ```
 
-Core mode has no persistent Argo CD API server, UI, Dex, or notification controller. Use Kubernetes RBAC and the Argo CD Core CLI mode if CLI interaction is needed.
+Core mode has no persistent Argo CD API server, UI, Dex, or notification controller. The pinned core manifest also includes the optional ApplicationSet controller; this single-Application lab scales that controller to zero to conserve one pod slot. The application controller, repo server, and Redis remain enabled. Use Kubernetes RBAC and the Argo CD Core CLI mode if CLI interaction is needed.
 
 ## Apply the GitOps application
 
