@@ -114,6 +114,15 @@ resource "aws_iam_role_policy" "processor" {
         Resource = aws_sqs_queue.transactions.arn
       },
       {
+        Sid    = "WriteXRayTraces"
+        Effect = "Allow"
+        Action = [
+          "xray:PutTraceSegments",
+          "xray:PutTelemetryRecords"
+        ]
+        Resource = "*"
+      },
+      {
         Sid    = "WriteLambdaLogs"
         Effect = "Allow"
         Action = [
@@ -141,6 +150,10 @@ resource "aws_lambda_function" "processor" {
 
   timeout     = 30
   memory_size = 128
+
+  tracing_config {
+    mode = "Active"
+  }
 
   environment {
     variables = {
