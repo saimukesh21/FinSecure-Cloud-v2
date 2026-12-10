@@ -27,3 +27,9 @@ These are not assertions that the controls are unnecessary. They are documented 
 ## Review rule
 
 For every CI run, inspect the Checkov summary and findings. Fix new or clearly applicable high-risk findings. Update this register only with a specific rationale, owner, and review/expiry date; do not use broad skip-check rules.
+
+## Trivy exception: pip's embedded setuptools SBOM metadata
+
+The runtime image's Dockerfile removes any installed setuptools distribution and asserts that Python package metadata for setuptools is absent. Trivy nevertheless reports `setuptools 70.3.0` for `CVE-2025-47273`. This finding is attributed to pip's embedded `pip/_vendor/bom.cdx.json`, which describes pip's vendored build-time components; it does not represent an installed setuptools distribution. The vulnerable `setuptools/package_index.py` module is not part of pip's vendored `pkg_resources` subset.
+
+The CI scanner uses `.trivyignore.yaml` to suppress only the pair `CVE-2025-47273` + `pkg:pypi/setuptools@70.3.0`. It does not ignore the CVE globally or other setuptools versions. Reassess and remove this exception when pip updates its embedded SBOM or Trivy corrects this attribution. All other HIGH and CRITICAL image findings continue to fail the scan.
