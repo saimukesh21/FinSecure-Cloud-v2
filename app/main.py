@@ -35,7 +35,7 @@ logger.handlers.clear()
 _handler = logging.StreamHandler()
 _handler.setFormatter(JsonFormatter())
 logger.addHandler(_handler)
-logger.propagate = False
+logger.propagate = True
 
 
 # ---------------------------------------------------------------------------
