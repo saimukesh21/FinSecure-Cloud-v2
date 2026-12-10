@@ -1,5 +1,4 @@
-
-# Terraform
+# Terraform state, plans, providers and local overrides
 *.tfstate
 *.tfstate.*
 *.tfplan
@@ -13,7 +12,7 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
-# Python
+# Python environments, caches and bytecode
 .venv/
 venv/
 __pycache__/
@@ -45,15 +44,29 @@ secrets/
 *.log
 logs/
 
-# IDE
+# IDE and operating system
 .vscode/
 .idea/
-
-# Operating system
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Build files
+# Build outputs
 dist/
 build/
+
+# Day 4 generated Lambda deployment artifacts
+day4-rds-runner.zip
+day4-rds-runner/package/
+day4-rds-runner/__pycache__/
+
+# Day 4 temporary AWS CLI/Lambda request and response files
+day4-rds-*-event.json
+day4-rds-*-response.json
+day4-rds-runner-env.json
+day4-rds-runner-policy.json
+day4-rds-runner-trust.json
+
+# Day 4 local S3 validation files
+infra/terraform/day4-s3-test*.txt
+infra/terraform/day4-test-item.json

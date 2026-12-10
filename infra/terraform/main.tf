@@ -21,3 +21,14 @@ module "security" {
   project_name = local.project_name
   environment  = var.environment
 }
+
+module "data" {
+  source = "./modules/data"
+
+  project_name                  = local.project_name
+  environment                   = var.environment
+  vpc_id                        = module.network.vpc_id
+  private_subnet_ids            = module.network.private_subnet_ids
+  application_security_group_id = module.network.application_security_group_id
+  kms_key_arn                   = module.security.kms_key_arn
+}

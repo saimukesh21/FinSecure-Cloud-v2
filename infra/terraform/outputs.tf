@@ -60,16 +60,41 @@ output "security_application_role_arn" {
 }
 
 output "security_audit_bucket_name" {
-  description = "Audit bucket name"
+  description = "Audit S3 bucket name"
   value       = module.security.audit_bucket_name
 }
 
 output "security_access_logs_bucket_name" {
-  description = "S3 access logs bucket name"
+  description = "S3 server access logs bucket name"
   value       = module.security.access_logs_bucket_name
 }
 
 output "security_cloudtrail_name" {
   description = "CloudTrail trail name"
   value       = module.security.cloudtrail_name
+}
+
+output "data_rds_endpoint" {
+  description = "Private PostgreSQL endpoint"
+  value       = module.data.rds_endpoint
+}
+
+output "data_rds_identifier" {
+  description = "PostgreSQL DB instance identifier"
+  value       = module.data.rds_identifier
+}
+
+output "data_rds_master_secret_arn" {
+  description = "RDS-managed master credentials secret ARN"
+  value       = module.data.rds_master_secret_arn
+}
+
+output "data_dynamodb_table_name" {
+  description = "FinSecure DynamoDB table"
+  value       = module.data.dynamodb_table_name
+}
+
+output "data_s3_bucket_name" {
+  description = "Encrypted application data bucket"
+  value       = module.data.data_bucket_name
 }
