@@ -38,16 +38,49 @@ The Day 11 Kubernetes API authorization alarm observed 403 denials from AWS-mana
 ### D12-06 — Synthetic failure message in DLQ
 The transaction DLQ contains the intentionally forced Day 8 test event `evt-day8-fail-001`, with `force_failure=true` and approximate receive count 6. Preserve it as test evidence; do not purge or delete it during this assessment.
 
-## OWASP ZAP test
+## OWASP ZAP baseline scan
 
-**Status: pending execution.** The owned application hostname `api.phoenixcc.website` redirects unauthenticated requests to Cognito. Only a passive/baseline scan of the owned test endpoint is in scope. Do not bypass authentication, submit real customer data, run destructive active scans, or scan third-party targets. Record the ZAP version, exact target, timestamp, exit status, report path and findings after execution.
+**Status: executed; findings recorded.**
+
+- **Target:** `https://api.phoenixcc.website`
+- **Scan type:** ZAP Baseline / passive scan; no active or destructive testing
+- **URLs reported by ZAP:** 3 (root, `/robots.txt`, `/sitemap.xml`)
+- **Console summary:** 59 PASS, 9 WARN, 0 FAIL, 0 in progress
+- **JSON report:** 11 distinct alert names; the JSON includes two additional cross-origin policy alerts not shown in the console's WARN-NEW summary. Preserve this distinction rather than treating the counts as interchangeable.
+- **Evidence files:** `docs/day12/day12-zap-report.html`, `docs/day12/day12-zap-report.json`
+- **Observation:** The root returned a Cognito-hosted sign-in response (200); robots.txt and sitemap.xml returned 403. This unauthenticated scan does not assess authenticated banking API operations.
+
+### ZAP alert register
+
+| Alert | ZAP risk label | Observed evidence / scope | Assessment and disposition |
+|---|---|---|---|
+| Content Security Policy (CSP) Header Not Set | Medium (High) | Root, robots.txt and sitemap.xml | Review response-header ownership and browser use. 403 responses are included; do not apply a browser policy blindly to API responses. |
+| Sub Resource Integrity Attribute Missing | Medium (High) | Cognito Hosted UI references Bootstrap CSS, Cognito login CSS and Cognito advanced-security JavaScript on CloudFront | Provider-hosted Cognito assets; document as externally managed. Do not modify AWS-managed HTML. |
+| Cross-Domain JavaScript Source File Inclusion | Low (Medium) | Cognito advanced-security JavaScript from CloudFront | Expected external Cognito dependency observed; verify domain is AWS-managed and avoid changing provider-managed content. |
+| Cross-Origin-Embedder-Policy Header Missing or Invalid | Low (Medium) | Root response | Review applicability to the hosted sign-in page; avoid compatibility-breaking header changes without testing. |
+| Cross-Origin-Opener-Policy Header Missing or Invalid | Low (Medium) | Root response | Review applicability to the hosted sign-in page; avoid compatibility-breaking header changes without testing. |
+| Cross-Origin-Resource-Policy Header Missing or Invalid | Low (Medium) | Root response | Review applicability to the hosted sign-in page and API resource model. |
+| Permissions Policy Header Not Set | Low (Medium) | Root, robots.txt and sitemap.xml | Consider a restrictive policy where browser features are used; validate ownership and impact first. |
+| Server Leaks Version Information via Server header | Low (High) | Response header `awselb/2.0` on root and two 403 paths | Identifies the AWS load balancer family, not an application server version. Review whether ALB response-header modification is supported and appropriate; no change made. |
+| Strict-Transport-Security Header Not Set | Low (High) | Root and two 403 paths over HTTPS | Important hardening candidate. Review HSTS at the ALB/response-header layer, domain scope and preload implications before enabling. HTTPS redirect alone is not equivalent to HSTS. |
+| Non-Storable Content | Informational (Medium) | Root had both 403 and `no-store` observations | `no-store` is generally protective for sensitive responses; treat this as informational and verify actual cache directives. |
+| Session Management Response Identified | Informational (Medium) | `XSRF-TOKEN` identified | Detection is informational, not a session vulnerability. Review cookie attributes in the relevant authenticated flow; do not infer weakness from identification alone. |
+
+### ZAP interpretation and limitations
+
+The ZAP report's HTML and JSON files are retained as primary evidence. The console summary reported nine warning categories; JSON extraction identified eleven distinct alert names, including COOP and CORP. Keep both source outputs and explain this reporting difference.
+
+The scan was unauthenticated and observed the Cognito Hosted UI at the root, not a verified authenticated banking transaction flow. Findings involving CloudFront-hosted CSS/JavaScript appear to concern Cognito-managed sign-in assets. Findings on 403 responses may reflect ALB/Cognito denial responses. These are observations requiring ownership and applicability review, not proof of exploitable defects.
+
+No confirmed exploitable vulnerability was demonstrated by this passive baseline scan. No authenticated API testing, active scanning, exploitation, or third-party scanning was performed.
 
 ## Remediation and closure
 
 1. Confirm AWS service eligibility and pricing before enabling GuardDuty, Security Hub, Inspector or Macie.
 2. Review paid AWS Config recording charges.
-3. Complete a ZAP baseline scan against the owned endpoint, preserving authentication boundaries.
-4. Revisit RDS PITR/retention under Day 13.
-5. Keep all findings open until supporting evidence verifies remediation.
+3. Review HSTS and applicable response headers at the correct owning layer (ALB versus Cognito Hosted UI); test before changing production-like traffic.
+4. Treat Cognito/CloudFront asset findings as provider-managed unless ownership evidence indicates otherwise.
+5. Revisit RDS PITR/retention under Day 13.
+6. Keep findings open until supporting evidence verifies remediation. Do not close informational/provider-managed observations as vulnerabilities without further validation.
 
 **Compliance note:** This is a control-mapping exercise, not an RBI attestation, PCI DSS assessment, certification or guarantee of regulatory compliance. Use synthetic data only.
