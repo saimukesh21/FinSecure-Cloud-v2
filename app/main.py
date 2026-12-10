@@ -4,14 +4,13 @@ import logging
 import re
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-
 
 # ---------------------------------------------------------------------------
 # Structured JSON logging
@@ -21,7 +20,7 @@ class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         return json.dumps(
             {
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "level": record.levelname,
                 "logger": record.name,
                 "message": record.getMessage(),
@@ -196,7 +195,7 @@ def create_customer(payload: CustomerCreate):
             "customer_id": customer_id,
             "full_name": payload.full_name,
             "email": payload.email,
-            "created_at": datetime.now(timezone.utc),
+            "created_at": datetime.now(UTC),
         }
         customers[customer_id] = record
 
@@ -240,7 +239,7 @@ def create_account(payload: AccountCreate):
             "customer_id": payload.customer_id,
             "currency": payload.currency,
             "balance": payload.opening_balance,
-            "created_at": datetime.now(timezone.utc),
+            "created_at": datetime.now(UTC),
         }
         accounts[account_id] = record
 
@@ -361,7 +360,7 @@ def create_transfer(
             "amount": payload.amount,
             "currency": payload.currency,
             "status": "COMPLETED",
-            "created_at": datetime.now(timezone.utc),
+            "created_at": datetime.now(UTC),
         }
 
         transfers[transfer_id] = response
