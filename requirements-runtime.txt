@@ -1,2 +1,4 @@
 fastapi==0.166.0
 uvicorn==0.56.0
+aws-opentelemetry-distro==0.24.0
+botocore==1.44.22

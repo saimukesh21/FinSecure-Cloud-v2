@@ -44,6 +44,39 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ .Release.Name }}-config
+          env:
+            - name: AWS_REGION
+              value: {{ .Values.telemetry.region | quote }}
+            - name: OTEL_PYTHON_DISTRO
+              value: "aws_distro"
+            - name: OTEL_PYTHON_CONFIGURATOR
+              value: "aws_configurator"
+            - name: OTEL_TRACES_EXPORTER
+              value: "otlp"
+            - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: {{ .Values.telemetry.tracesEndpoint | quote }}
+            - name: OTEL_EXPORTER_OTLP_TRACES_HEADERS
+              value: "x-aws-log-group={{ .Values.telemetry.tracesLogGroup }},x-aws-log-stream={{ .Values.telemetry.tracesLogStream }}"
+            - name: OTEL_TRACES_SAMPLER
+              value: "parentbased_traceidratio"
+            - name: OTEL_TRACES_SAMPLER_ARG
+              value: {{ .Values.telemetry.samplingRatio | quote }}
+            - name: OTEL_LOGS_EXPORTER
+              value: "otlp"
+            - name: OTEL_EXPORTER_OTLP_LOGS_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_EXPORTER_OTLP_LOGS_ENDPOINT
+              value: {{ .Values.telemetry.logsEndpoint | quote }}
+            - name: OTEL_EXPORTER_OTLP_LOGS_HEADERS
+              value: "x-aws-log-group={{ .Values.telemetry.logsLogGroup }},x-aws-log-stream={{ .Values.telemetry.logsLogStream }}"
+            - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
+              value: "true"
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "service.name=finsecure-banking-api,deployment.environment=dev,aws.log.group.names={{ .Values.telemetry.logsLogGroup }}"
+            - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+              value: "false"
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           startupProbe:

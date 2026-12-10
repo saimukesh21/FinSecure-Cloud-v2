@@ -1,4 +1,3 @@
-
 locals {
   cluster_name = "${var.project_name}-${var.environment}"
 }
@@ -86,6 +85,9 @@ resource "aws_eks_cluster" "this" {
   name     = local.cluster_name
   role_arn = aws_iam_role.cluster.arn
   version  = var.cluster_version
+
+  # Keep the Day 11 audit and authenticator logs enabled in managed state.
+  enabled_cluster_log_types = ["audit", "authenticator"]
 
   access_config {
     authentication_mode                         = "API_AND_CONFIG_MAP"

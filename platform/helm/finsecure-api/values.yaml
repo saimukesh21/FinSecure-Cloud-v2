@@ -30,6 +30,20 @@ podDisruptionBudget:
   enabled: true
   minAvailable: 1
 
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::615609072851:role/finsecure-cloud-dev-api-telemetry-role"
+
+telemetry:
+  region: ap-south-2
+  tracesEndpoint: "https://xray.ap-south-2.amazonaws.com/v1/traces"
+  tracesLogGroup: "/aws/eks/finsecure-cloud-dev/traces"
+  tracesLogStream: "finsecure-api"
+  logsEndpoint: "https://logs.ap-south-2.amazonaws.com/v1/logs"
+  logsLogGroup: "/aws/eks/finsecure-cloud-dev/application"
+  logsLogStream: "finsecure-api"
+  samplingRatio: "0.05"
+
 config:
   APP_ENV: dev
   LOG_LEVEL: INFO
