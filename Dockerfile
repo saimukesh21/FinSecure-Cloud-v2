@@ -26,6 +26,8 @@ WORKDIR /app
 # Apply available Debian security updates
 RUN apt-get update \
     && apt-get upgrade -y \
+    && (apt-get purge -y python3-setuptools || true) \
+    && apt-get autoremove -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
