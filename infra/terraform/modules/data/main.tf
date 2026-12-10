@@ -95,6 +95,7 @@ resource "aws_db_instance" "postgres" {
 
   manage_master_user_password   = true
   master_user_secret_kms_key_id = var.kms_key_arn
+  iam_database_authentication_enabled = true
 
   multi_az               = false
   publicly_accessible    = false
