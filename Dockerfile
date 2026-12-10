@@ -44,9 +44,8 @@ RUN python -m pip install \
     --find-links=/wheels \
     -r requirements-runtime.txt \
     && python -m pip uninstall -y setuptools \
-    && rm -rf /usr/local/lib/python3.14/site-packages/setuptools* \
-              /usr/local/lib/python3.14/site-packages/_distutils_hack \
-              /wheels \
+    && find /usr/local /usr/lib /opt -iname '*setuptools*' -exec rm -rf {} + \
+    && rm -rf /usr/local/lib/python3.14/site-packages/_distutils_hack /wheels \
     && ! python -c "import importlib.metadata as m; m.distribution('setuptools')"
 
 COPY --chown=10001:10001 app/ ./app/
