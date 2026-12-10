@@ -43,7 +43,8 @@ RUN python -m pip install \
     --no-index \
     --find-links=/wheels \
     -r requirements-runtime.txt \
-    && python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
+    && python -m pip install --no-cache-dir --upgrade --force-reinstall "setuptools==84.2.1" \
+    && python -c "import setuptools; assert setuptools.__version__ == '84.2.1', setuptools.__version__" \
     && rm -rf /wheels
 
 COPY --chown=10001:10001 app/ ./app/
