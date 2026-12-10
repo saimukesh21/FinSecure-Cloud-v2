@@ -59,6 +59,7 @@ jobs:
       - name: Semgrep SAST
         run: |
           docker run --rm \
+            --entrypoint semgrep \
             -v "$PWD:/src" \
             -w /src \
             semgrep/semgrep:1.180.0 \
@@ -101,6 +102,7 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: |
           docker run --rm \
+            --entrypoint syft \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/output" \
             -w /output \
