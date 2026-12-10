@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: 615609072851.dkr.ecr.ap-south-1.amazonaws.com/finsecure-banking-api
-  tag: "576b24d70cbd878b04fad2891985dcfdf5fc48fd"
+  tag: "e9609603538d851adee771bebd91777a8071f4a3"
   pullPolicy: IfNotPresent
 
 service:
