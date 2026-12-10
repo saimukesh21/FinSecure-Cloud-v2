@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: finsecure-api
+  namespace: argocd
+spec:
+  project: finsecure
+  source:
+    repoURL: https://github.com/saimukesh21/FinSecure-Cloud-v2.git
+    targetRevision: main
+    path: platform/helm/finsecure-api
+    helm:
+      releaseName: finsecure-api
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: finsecure-dev
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
