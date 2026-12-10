@@ -35,7 +35,8 @@ logger.handlers.clear()
 _handler = logging.StreamHandler()
 _handler.setFormatter(JsonFormatter())
 logger.addHandler(_handler)
-logger.propagate = False
+# Allow records to reach the OpenTelemetry handler installed on the root logger.
+logger.propagate = True
 
 
 # ---------------------------------------------------------------------------
@@ -74,7 +75,7 @@ class CustomerCreate(BaseModel):
     @field_validator("email")
     @classmethod
     def validate_email(cls, value: str) -> str:
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+        if not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", value):
             raise ValueError("A valid email address is required")
         return value.lower()
 
