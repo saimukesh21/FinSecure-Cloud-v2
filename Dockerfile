@@ -26,6 +26,8 @@ WORKDIR /app
 # Apply available Debian security updates
 RUN apt-get update \
     && apt-get upgrade -y \
+    && (apt-get purge -y python3-setuptools || true) \
+    && apt-get autoremove -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -43,8 +45,12 @@ RUN python -m pip install \
     --no-index \
     --find-links=/wheels \
     -r requirements-runtime.txt \
-    && python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
-    && rm -rf /wheels
+    && python -m pip uninstall -y setuptools \
+    && find /usr/local /usr/lib /opt -iname '*setuptools*' -exec rm -rf {} + \
+    && find /usr/local/lib/python3.14/ensurepip -type f -name 'setuptools-*.whl' -delete \
+    && rm -rf /usr/local/lib/python3.14/site-packages/_distutils_hack /wheels \
+    && ! python -c "import importlib.metadata as m; m.distribution('setuptools')" \
+    && test -z "$(find /usr/local/lib/python3.14/ensurepip -type f -name 'setuptools-*.whl' -print -quit)"
 
 COPY --chown=10001:10001 app/ ./app/
 
