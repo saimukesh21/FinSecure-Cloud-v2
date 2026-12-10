@@ -35,7 +35,8 @@ logger.handlers.clear()
 _handler = logging.StreamHandler()
 _handler.setFormatter(JsonFormatter())
 logger.addHandler(_handler)
-logger.propagate = False
+# Allow records to reach the OpenTelemetry handler installed on the root logger.
+logger.propagate = True
 
 
 # ---------------------------------------------------------------------------
