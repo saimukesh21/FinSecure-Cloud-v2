@@ -106,7 +106,6 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: |
           docker run --rm \
-            --entrypoint syft \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/output" \
             -w /output \
