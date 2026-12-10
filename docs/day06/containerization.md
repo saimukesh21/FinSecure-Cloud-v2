@@ -1,8 +1,8 @@
-\# Day 6 – Containerization and Image Security
+# Day 6 – Containerization and Image Security
 
 
 
-\## Objective
+## Objective
 
 
 
@@ -10,31 +10,31 @@ Containerize the FinSecure banking API using a secure multi-stage Docker build, 
 
 
 
-\## Implementation
+## Implementation
 
 
 
-\### Dockerfile
+### Dockerfile
 
 
 
-\- Uses `python:3.14-slim` as the base image.
+- Uses `python:3.14-slim` as the base image.
 
-\- Uses a separate builder stage to build dependency wheels.
+- Uses a separate builder stage to build dependency wheels.
 
-\- Installs runtime dependencies in a separate runtime stage.
+- Installs runtime dependencies in a separate runtime stage.
 
-\- Applies available Debian package upgrades during the build.
+- Applies available Debian package upgrades during the build.
 
-\- Runs the API as an unprivileged user (`10001:10001`).
+- Runs the API as an unprivileged user (`10001:10001`).
 
-\- Includes a Docker health check against `/health`.
+- Includes a Docker health check against `/health`.
 
-\- Copies only the application code into the runtime image.
+- Copies only the application code into the runtime image.
 
 
 
-\### Docker Compose
+### Docker Compose
 
 
 
@@ -42,25 +42,25 @@ The Compose configuration:
 
 
 
-\- Builds and runs `finsecure-api:1.0.0`.
+- Builds and runs `finsecure-api:1.0.0`.
 
-\- Publishes API port 8000.
+- Publishes API port 8000.
 
-\- Uses a read-only root filesystem.
+- Uses a read-only root filesystem.
 
-\- Provides a restricted `/tmp` tmpfs.
+- Provides a restricted `/tmp` tmpfs.
 
-\- Drops Linux capabilities.
+- Drops Linux capabilities.
 
-\- Enables `no-new-privileges`.
+- Enables `no-new-privileges`.
 
-\- Limits memory to 512 MB and CPU to one core.
+- Limits memory to 512 MB and CPU to one core.
 
-\- Uses an automatic restart policy.
+- Uses an automatic restart policy.
 
 
 
-\### Runtime validation
+### Runtime validation
 
 
 
@@ -84,7 +84,7 @@ The Compose configuration:
 
 
 
-\## Security scanning
+## Security scanning
 
 
 
@@ -112,37 +112,37 @@ The Python scan reports CVE-2025-47273 against setuptools 70.3.0. However, direc
 
 
 
-\## Risk assessment
+## Risk assessment
 
 
 
-\- The container runs as a non-root user with restricted runtime privileges.
+- The container runs as a non-root user with restricted runtime privileges.
 
-\- Dockerfile configuration scanning found no HIGH or CRITICAL misconfigurations.
+- Dockerfile configuration scanning found no HIGH or CRITICAL misconfigurations.
 
-\- The OS package vulnerabilities remain open and require reassessment against updated base-image packages.
+- The OS package vulnerabilities remain open and require reassessment against updated base-image packages.
 
-\- The setuptools result requires further investigation because the scanner's reported version differs from the installed version.
+- The setuptools result requires further investigation because the scanner's reported version differs from the installed version.
 
-\- The image must not be represented as vulnerability-free or production-approved.
-
-
-
-\## Limitations and outstanding work
+- The image must not be represented as vulnerability-free or production-approved.
 
 
 
-\- ECR publication and image signing are pending.
-
-\- Versioned image publication is pending.
-
-\- The OS vulnerability findings need follow-up.
-
-\- Final project evidence and screenshots will be collected at the end of the project.
+## Limitations and outstanding work
 
 
 
-\## Conclusion
+- ECR publication and image signing are pending.
+
+- Versioned image publication is pending.
+
+- The OS vulnerability findings need follow-up.
+
+- Final project evidence and screenshots will be collected at the end of the project.
+
+
+
+## Conclusion
 
 
 
