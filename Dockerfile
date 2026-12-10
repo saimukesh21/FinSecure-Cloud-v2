@@ -43,9 +43,11 @@ RUN python -m pip install \
     --no-index \
     --find-links=/wheels \
     -r requirements-runtime.txt \
-    && python -m pip install --no-cache-dir --upgrade --force-reinstall "setuptools==84.2.1" \
-    && python -c "import setuptools; assert setuptools.__version__ == '84.2.1', setuptools.__version__" \
-    && rm -rf /wheels
+    && python -m pip uninstall -y setuptools \
+    && rm -rf /usr/local/lib/python3.14/site-packages/setuptools* \
+              /usr/local/lib/python3.14/site-packages/_distutils_hack \
+              /wheels \
+    && ! python -c "import importlib.metadata as m; m.distribution('setuptools')"
 
 COPY --chown=10001:10001 app/ ./app/
 
